@@ -9,7 +9,8 @@ def print_menu():
     print("3. Create New Order")
     print("4. View Pending Orders")
     print("5. Assign Order")
-    print("6. Exit")
+    print("6. Mark Order Delivered")
+    print("7. Exit")
     print("-------------------------------------")
 
 def main():
@@ -18,7 +19,7 @@ def main():
 
     while True:
         print_menu()
-        choice = input("Enter your choice (1-6): ")
+        choice = input("Enter your choice (1-7): ")
 
         if choice == '1':
             name = input("Enter Name: ")
@@ -76,6 +77,13 @@ def main():
                 print("Invalid input. Please enter numeric IDs.")
 
         elif choice == '6':
+            try:
+                order_id = int(input("Enter Order ID to mark as delivered: "))
+                models.complete_order(order_id)
+            except ValueError:
+                print("Invalid input. Please enter numeric Order ID.")
+
+        elif choice == '7':
             print("Exiting system. Goodbye!")
             sys.exit()
         

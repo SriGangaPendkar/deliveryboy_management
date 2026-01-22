@@ -73,3 +73,42 @@ def assign_order(order_id, delivery_boy_id):
         return False
     finally:
         conn.close()
+
+def complete_order(order_id):
+    conn = create_connection()
+    cur = conn.cursor()
+
+    try:
+        # Get order details to find assigned delivery boy
+        cur.execute("SELECT assigned_to, status FROM orders WHERE id=?", (order_id,))
+        order = cur.fetchone()
+
+        if not order:
+            print("Error: Order not found.")
+            return False
+
+        delivery_boy_id = order[0]
+        status = order[1]
+
+        if status != 'Assigned':
+            print(f"Error: Order is currently {status}, cannot be marked as Delivered.")
+            return False
+
+        # Update order status
+        cur.execute("UPDATE orders SET status='Delivered' WHERE id=?", (order_id,))
+        
+        # Free up delivery boy
+        if delivery_boy_id:
+            cur.execute("UPDATE delivery_boys SET status='Available' WHERE id=?", (delivery_boy_id,))
+            
+        conn.commit()
+        print(f"Success: Order {order_id} marked as Delivered.")
+        return True
+
+    except Exception as e:
+        print(f"Error completing order: {e}")
+        conn.rollback()
+        return False
+    finally:
+        conn.close()
+
